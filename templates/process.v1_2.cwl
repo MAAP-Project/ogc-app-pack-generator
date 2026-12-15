@@ -23,6 +23,8 @@ $graph:
         ramMin: null
         coresMin: null
         outdirMax: null
+      ToolTimeLimit:
+        timelimit: null
     baseCommand: null
     inputs: null
     outputs: null
