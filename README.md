@@ -36,13 +36,13 @@ The CWL workflow file generated is validated using [cwltool](https://pypi.org/pr
             uses: actions/checkout@v6
 
           - name: Use OGC App Pack Generator Action
-            uses: MAAP-Project/ogc-app-pack-generator@1.0.0
+            uses: MAAP-Project/ogc-app-pack-generator@1.2.0
             with:
               # Specify action inputs
               algorithm-configuration-path: my_algo_repo/algorithm_config.yml
               dockerfile-path: my_algo_repo/Dockerfile
               deploy-app-pack: true
-              app-pack-register-endpoint: https://api.uat.maap-project.org/api/ogc/processes
+              app-pack-register-endpoint: https://api.maap-project.org/api/ogc/processes
             env:
               # MAAP token is required to deploy the process
               MAAP_TOKEN: ${{ secrets.MAAP_TOKEN }}
@@ -64,7 +64,7 @@ The CWL workflow file generated is validated using [cwltool](https://pypi.org/pr
 | cwl-workflow-dir | Directory to which generated CWL workflow files will be written | No | `cwl_workflows` | string | `cwl_workflows` |
 | dockerfile-path | Path to Dockerfile that will be used to build the docker image | Yes | - | string | `my_algo_repo/Dockerfile` |
 | deploy-app-pack | Flag indicating whether or not to deploy the application package to a registry | No | false | Boolean | `true` |
-| app-pack-register-endpoint | URL to send registration request to | No | - | string | `https://api.uat.maap-project.org/api/ogc/processes` |
+| app-pack-register-endpoint | URL to send registration request to | No | - | string | `https://api.maap-project.org/api/ogc/processes` |
 | MAAP token | The MAAP token used in the application package deployment request. The sample workflow shows this parameter being accessed from the client repository's secrets store. | No | - | string | `PGT-XXXX` or `JWT-XXXX` |
 
 The algorithm config file is a YAML file that contains fields required to generate the CWL workflow that is compliant with CWL and OGC best practices. See `data/algorithm_config.yml` as an example.
