@@ -90,8 +90,30 @@ def add_input_default(input_type, input_default):
             return {"class": input_type, "path": input_default}
         case _:
             return input_default
-        
-            
+
+
+def prune_null_requirements(workflow):
+    """
+    Remove unset (null) fields from optional CommandLineTool requirements, and drop
+    those requirements entirely if no fields remain.
+
+    Args:
+        workflow (dict): The workflow template (nested dictionary).
+
+    Returns:
+        None
+    """
+    requirements = workflow["$graph"][1]["requirements"]
+    for req_class in ("ResourceRequirement", "ToolTimeLimit"):
+        fields = requirements.get(req_class)
+        if fields is None:
+            continue
+        pruned = {k: v for k, v in fields.items() if v is not None}
+        if pruned:
+            requirements[req_class] = pruned
+        else:
+            del requirements[req_class]
+
 
 def yaml_to_cwl(config_file, cwl_workflow_dir, template_file):
     """
@@ -138,17 +160,25 @@ def yaml_to_cwl(config_file, cwl_workflow_dir, template_file):
                 "outdir_max": [("$graph", 1, "requirements", "ResourceRequirement", "outdirMax")],
                 "ram_min": [("$graph", 1, "requirements", "ResourceRequirement", "ramMin")],
                 "release_notes": [("s:releaseNotes",)],
-                "run_command": [("$graph", 1, "baseCommand")]
+                "run_command": [("$graph", 1, "baseCommand")],
+                "time_limit": [("$graph", 1, "requirements", "ToolTimeLimit", "timelimit")]
               }
-    
+
+    # Optional resource fields; omitted from the CWL when not provided
+    OPTIONAL_KEYS = {"cores_min", "outdir_max", "ram_min", "time_limit"}
+
     for key in OGC_CWL_KEY_MAP:
         targets = OGC_CWL_KEY_MAP[key]
         if key in config:
             for target in targets:
                 value = process_value(target, config[key])
                 set_path_value(workflow, target, value)
+        elif key in OPTIONAL_KEYS:
+            logging.info(f'Optional key `{key}` not found in algorithm config; omitting from workflow.')
         else:
             logging.warning(f'Expected key `{key}` not found in algorithm config.')
+
+    prune_null_requirements(workflow)
 
 
     # Handle inputs and outputs separately since the same information is used

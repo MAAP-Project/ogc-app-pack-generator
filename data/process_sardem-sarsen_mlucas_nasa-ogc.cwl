@@ -43,6 +43,8 @@ $graph:
       ramMin: 5
       coresMin: 1
       outdirMax: 20
+    ToolTimeLimit:
+      timelimit: 3600
   baseCommand: /app/sardem-sarsen/sardem-sarsen.sh
   inputs:
     bbox:

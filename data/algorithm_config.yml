@@ -14,6 +14,7 @@ run_command: /app/sardem-sarsen/sardem-sarsen.sh
 ram_min: 5 # mebibytes
 cores_min: 1
 outdir_max: 20 # mebibytes
+time_limit: 3600 # seconds
 
 inputs:
   - name: bbox
